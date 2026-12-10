@@ -98,10 +98,18 @@ const (
 	SourceReceivedBoleto SourceReceived = "BOLETO"
 )
 
+// The dates QueryParamChargeList.FilterDataPor can filter by. Inter filters by due date when the
+// filter is left out, or is any other value.
+const (
+	ChargeListByDue     = "VENCIMENTO"
+	ChargeListByIssue   = "EMISSAO"
+	ChargeListByPayment = "PAGAMENTO"
+)
+
 type QueryParamChargeList struct {
 	InitialDate   *string `json:"dataInicial"`
 	FinalDate     *string `json:"dataFinal"`
-	FilterDataPor *string `json:"filtroDataPor"`
+	FilterDataPor *string `json:"filtrarDataPor"`
 	Status        *string `json:"situacao"`
 	Payer         *string `json:"pessoaPagadora"`
 	Doc           *string `json:"cpfCnpjPessoaPagadora"`
@@ -109,7 +117,7 @@ type QueryParamChargeList struct {
 	CobType       *string `json:"tipoCobranca"`
 	ItemPerPage   *int    `json:"paginacao.itensPorPagina"`
 	CurrentPage   *int    `json:"paginacao.paginaAtual"`
-	SortBy        *string `json:"ordernarPor"`
+	SortBy        *string `json:"ordenarPor"`
 	TypeSort      *string `json:"tipoOrdenacao"`
 }
 
@@ -224,7 +232,10 @@ type ChargeList struct {
 			ChargeType       ChargeType   `json:"tipoCobranca"`
 			Status           ChargeStatus `json:"situacao"`
 			StatusDate       string       `json:"dataSituacao"`
-			Payer            struct {
+			// TotalAmountReceived and SourceReceived are set once the charge is received.
+			TotalAmountReceived string         `json:"valorTotalRecebido"`
+			SourceReceived      SourceReceived `json:"origemRecebimento"`
+			Payer               struct {
 				Name string `json:"nome"`
 				Doc  string `json:"cpfCnpj"`
 			} `json:"pagador"`
@@ -386,7 +397,7 @@ func buildChargeListURL(baseURL string, params QueryParamChargeList) string {
 		query.Add("dataFinal", *params.FinalDate)
 	}
 	if params.FilterDataPor != nil {
-		query.Add("filtroDataPor", *params.FilterDataPor)
+		query.Add("filtrarDataPor", *params.FilterDataPor)
 	}
 	if params.Status != nil {
 		query.Add("situacao", *params.Status)
@@ -410,7 +421,7 @@ func buildChargeListURL(baseURL string, params QueryParamChargeList) string {
 		query.Add("paginacao.paginaAtual", strconv.Itoa(*params.CurrentPage))
 	}
 	if params.SortBy != nil {
-		query.Add("ordernarPor", *params.SortBy)
+		query.Add("ordenarPor", *params.SortBy)
 	}
 	if params.TypeSort != nil {
 		query.Add("tipoOrdenacao", *params.TypeSort)
