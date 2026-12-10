@@ -3,6 +3,7 @@ package intersdk
 import (
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/enxservices/sdk-inter/internal/oauth"
 	"github.com/enxservices/sdk-inter/internal/types"
@@ -19,6 +20,8 @@ type Inter interface {
 	GetWebhook() (*Webhook, error)
 	DeleteWebhook() (*WebhookError, error)
 	CreateWebhook(webhookUrl string) error
+	GetAllCallbackSend(queries Queries) (*CallBackSend, error)
+	GetCallbacks(from, to time.Time, solicitationCode string) ([]Notification, error)
 }
 
 type inter struct {
