@@ -93,8 +93,22 @@ func (f *fakeInter) callbackRequests() []*http.Request {
 
 func newFakeInter(t *testing.T, f *fakeInter) Inter {
 	t.Helper()
+	return newFakeInterWith(t, f, nil)
+}
+
+// newFakeInterWith lets a test answer some paths itself: extra returns true when it answered.
+func newFakeInterWith(t *testing.T, f *fakeInter, extra func(http.ResponseWriter, *http.Request) bool) Inter {
+	t.Helper()
 	f.t = t
-	srv := httptest.NewServer(f)
+	var handler http.Handler = f
+	if extra != nil {
+		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if !extra(w, r) {
+				f.ServeHTTP(w, r)
+			}
+		})
+	}
+	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
 
 	i, err := New("", "", "client", "secret", nil, WithLocalEnv(srv.URL), WithDisableTLS())
